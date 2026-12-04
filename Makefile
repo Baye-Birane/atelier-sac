@@ -1,6 +1,6 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c11 -Ibackend/include
-LDLIBS = -lncurses
+LDLIBS = -lncursesw
 
 SOURCES = backend/src/main.c \
 	backend/src/sac.c \
@@ -9,15 +9,25 @@ SOURCES = backend/src/main.c \
 	backend/src/statistiques.c \
 	backend/src/ihm.c
 OBJECTS = $(SOURCES:.c=.o)
+TARGET = atelier-sac
 
 .PHONY: all clean
 
-# Compile les modules ; l'édition de liens sera possible quand main.c
-# et les interfaces des modules auront été implémentés.
-all: $(OBJECTS)
+ifeq ($(OS),Windows_NT)
+RM = cmd /C del /Q
+CLEAN_FILES = $(subst /,\,$(OBJECTS)) atelier-sac.exe
+else
+RM = rm -f
+CLEAN_FILES = $(OBJECTS) atelier-sac
+endif
+
+all: $(TARGET)
+
+$(TARGET): $(OBJECTS)
+	$(CC) $(OBJECTS) -o $@ $(LDLIBS)
 
 backend/src/%.o: backend/src/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	$(RM) $(OBJECTS) atelier-sac
+	-$(RM) $(CLEAN_FILES)

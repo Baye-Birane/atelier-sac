@@ -1,0 +1,8 @@
+# Fichiers produits par la compilation
+*.o
+/atelier-sac
+/atelier-sac.exe
+
+# Donnees locales generees pendant l'utilisation
+/data/stock.txt
+/data/transactions.txt

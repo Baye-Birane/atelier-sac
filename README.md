@@ -1,35 +1,78 @@
 # Atelier SAC
 
-Application en C de gestion de stock de sacs, avec une interface terminal basée sur ncurses.
+Atelier SAC est une application en C qui permet de gérer un catalogue de sacs, les quantités disponibles et l'historique des mouvements. L'application utilise une interface en terminal avec ncurses.
 
-## Fonctionnalités prévues
+## Fonctionnalités
 
-- Interface utilisateur en mode texte avec ncurses.
-- Gestion des sacs et du stock.
-- Sauvegarde et chargement des données dans des fichiers.
-- Calcul de statistiques.
+- Ajouter, afficher, rechercher, modifier et supprimer un sac.
+- Enregistrer une quantité pour chaque référence et calculer le total des unités.
+- Ajouter ou retirer des unités, avec contrôle du stock disponible.
+- Sauvegarder le catalogue et conserver les mouvements dans un historique.
+- Afficher le nombre de références, le nombre total d'unités, les alertes de stock faible et la valeur totale.
 
-Les modules sont actuellement des fichiers squelettes. Les structures `Sac` et `Stock`, les fonctions métier et le point d'entrée seront définis par l'équipe. Le Makefile compile les fichiers objets ; l'édition de liens vers un exécutable attend l'implémentation de `main.c`.
+Le catalogue accepte au maximum dix références (`MAX_SACS`). Un sac contient une référence, un nom, une marque, une couleur, un prix et une quantité.
 
-## Organisation
+## Organisation du code
 
-- `backend/include/` : interfaces des modules (`.h`).
-- `backend/src/` : implémentations (`.c`).
-- `data/` : fichiers de données utilisés à l'exécution.
-- `tests/` : tests du projet.
-
-## Répartition des responsabilités
-
-| Membre | Fichiers | Responsabilité |
+| Fichier | Responsabilité | Fonctions principales |
 |---|---|---|
-| Étudiant 1 | `backend/include/ihm.h`, `backend/src/ihm.c` | Interface ncurses |
-| Étudiant 2 | `backend/include/sac.h`, `backend/src/sac.c` | Gestion des sacs |
-| Étudiant 3 | `backend/include/stock.h`, `backend/src/stock.c`, `backend/include/fichier.h`, `backend/src/fichier.c` | Gestion du stock et des fichiers |
-| Chef de projet | `backend/include/statistiques.h`, `backend/src/statistiques.c`, `backend/src/main.c` | Statistiques, point d'entrée et intégration |
+| `backend/include/sac.h`, `backend/src/sac.c` | Modèle `Sac` et opérations en mémoire | `sacEstValide`, `ajouterSac`, `trouverSac`, `modifierSac`, `supprimerSac` |
+| `backend/include/stock.h`, `backend/src/stock.c` | Stock, quantités et sauvegarde des opérations | `initialiserStock`, `ajouterSacAuStock`, `entreeStock`, `sortieStock` |
+| `backend/include/fichier.h`, `backend/src/fichier.c` | Lecture et écriture des données | `chargerStock`, `sauvegarderCatalogue`, `enregistrerTransaction` |
+| `backend/include/ihm.h`, `backend/src/ihm.c` | Affichage ncurses et formulaires | `ihm_afficher_tableau_stock`, formulaires d'ajout et de modification |
+| `backend/include/statistiques.h`, `backend/src/statistiques.c` | Calcul des indicateurs | `calculerStatistiquesStock` |
+| `backend/src/main.c` | Boucle principale et lien entre l'écran et les modules | Traitement des touches, opérations et messages |
 
-## Outils
+Les fonctions de `sac.c` modifient le catalogue en mémoire. Les fonctions de `stock.c` coordonnent ensuite la sauvegarde et l'historique. `main.c` reçoit les actions de l'utilisateur et appelle les bons modules.
 
-- GCC et GNU Make.
-- Bibliothèque ncurses.
+## Données enregistrées
 
-Compiler les fichiers objets avec `make` et les supprimer avec `make clean`. L'édition de liens finale sera activée lorsque les modules et le point d'entrée seront implémentés.
+`data/stock.txt` contient une ligne par sac, au format :
+
+```text
+reference;nom;marque;couleur;prix;quantite
+```
+
+`data/transactions.txt` conserve les créations, suppressions et mouvements de quantité avec leur date. Ces fichiers sont créés par l'application lors des sauvegardes. Ils ne sont pas inclus dans Git.
+
+## Compilation et lancement
+
+Pré-requis : GCC, GNU Make et la bibliothèque ncurses (ncursesw sur les systèmes qui la séparent).
+
+```sh
+make
+./atelier-sac
+```
+
+Sous Windows, lancer `atelier-sac.exe` depuis le terminal du projet après compilation avec un environnement GCC/Make compatible et ncurses.
+
+Pour supprimer les fichiers produits par la compilation :
+
+```sh
+make clean
+```
+
+## Commandes dans l'application
+
+| Touche | Action |
+|---|---|
+| Flèches haut/bas | Choisir un sac |
+| `A` | Ajouter un sac |
+| `M` | Modifier les informations d'un sac |
+| `S` | Supprimer le sac sélectionné |
+| `R` | Rechercher une référence |
+| `+` / `-` | Ajouter / retirer des unités |
+| `T` | Afficher les statistiques |
+| `?` | Afficher l'aide |
+| `Q` | Quitter |
+
+## Répartition du travail
+
+| Étudiant | Partie réalisée |
+|---|---|
+| Souleymane | Interface utilisateur ncurses (`ihm.h`, `ihm.c`) |
+| Gaëlle | Catalogue des sacs (`sac.h`, `sac.c`) |
+| Saliou | Gestion du stock et persistance (`stock.h`, `stock.c`, `fichier.h`, `fichier.c`) |
+| Birane | Intégration générale et statistiques (`main.c`, `statistiques.h`, `statistiques.c`) |
+
+`tests/test.c` est un fichier de travail séparé du programme principal ; il n'est pas encore intégré à une suite de tests automatisée.
