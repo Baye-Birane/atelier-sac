@@ -111,8 +111,19 @@ int main(void)
 
         ihm_afficher_tableau_stock(&stock, selection, premier_affiche);
         touche = getch();
+        /* En terminal trop petit, seules la fermeture et la detection d'un
+           redimensionnement sont acceptees ; les formulaires ne tiendraient pas. */
+        if ((COLS < 73 || LINES < 15) && touche != 'q' && touche != 'Q' &&
+            touche != KEY_RESIZE) {
+            continue;
+        }
         /* Chaque touche delegue le travail metier au module correspondant. */
         switch (touche) {
+        case KEY_RESIZE:
+            /* Le terminal a change de taille : effacer les anciennes cases
+               pour que le tableau soit redessine aux nouvelles dimensions. */
+            clearok(stdscr, TRUE);
+            break;
         case 'q':
         case 'Q':
             ihm_terminer();

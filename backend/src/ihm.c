@@ -94,6 +94,22 @@ void ihm_afficher_tableau_stock(const Stock *stock,
 
     /* Redessiner tout l'ecran a chaque tour evite les restes d'affichage. */
     erase();
+    /* Les colonnes et les formulaires ont une largeur fixe. Ne pas les dessiner
+       hors de l'ecran : ncurses renverrait les champs a la ligne suivante. */
+    if (COLS < 73 || LINES < 15) {
+        if (LINES > 1 && COLS > 4) {
+            mvaddnstr(1, 2, "Terminal trop petit. Agrandissez le panneau.", COLS - 4);
+        }
+        if (LINES > 3 && COLS > 4) {
+            mvaddnstr(3, 2, "Minimum requis : 73 colonnes x 15 lignes.", COLS - 4);
+        }
+        if (LINES > 1 && COLS > 4) {
+            mvaddnstr(LINES - 1, 2, "Q : quitter", COLS - 4);
+        }
+        refresh();
+        return;
+    }
+
     if (couleurs_actives) {
         attron(COLOR_PAIR(1));
         attron(COLOR_PAIR(5) | A_BOLD);

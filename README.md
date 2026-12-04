@@ -46,6 +46,8 @@ make
 
 Sous Windows, lancer `atelier-sac.exe` depuis le terminal du projet après compilation avec un environnement GCC/Make compatible et ncurses.
 
+L'interface a besoin d'un terminal d'au moins 73 colonnes sur 15 lignes. Si le panneau est plus petit, agrandissez-le ; l'écran se redessine après un redimensionnement.
+
 Pour supprimer les fichiers produits par la compilation :
 
 ```sh
