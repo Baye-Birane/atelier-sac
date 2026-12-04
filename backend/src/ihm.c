@@ -5,9 +5,9 @@
 
 #include "ihm.h"
 
-static int couleurs_actives;
+static int couleurs_actives; /* Indique si le terminal prend en charge les couleurs. */
 
-/* Lit une chaine dans une fenetre sans depasser la capacite du tampon. */
+/* Lit un champ a la position (x, y) ; capacite inclut le caractere final '\0'. */
 static int lireChamp(WINDOW *fenetre, int y, int x, char *tampon, int capacite)
 {
     if (fenetre == NULL || tampon == NULL || capacite <= 0) {
@@ -17,10 +17,11 @@ static int lireChamp(WINDOW *fenetre, int y, int x, char *tampon, int capacite)
     return mvwgetnstr(fenetre, y, x, tampon, capacite - 1) != ERR;
 }
 
+/* Convertit un entier >= 0. Renvoie 0 si la saisie est invalide ou trop grande. */
 static int convertirEntier(const char *texte, int *valeur)
 {
-    char *fin;
-    long resultat;
+    char *fin;     /* Premier caractere qui n'appartient pas au nombre lu. */
+    long resultat; /* Type temporaire pour verifier INT_MAX avant conversion. */
 
     /* strtol permet de verifier le texte et de detecter les grands nombres. */
     errno = 0;
@@ -36,10 +37,11 @@ static int convertirEntier(const char *texte, int *valeur)
     return 1;
 }
 
+/* Convertit un prix positif ou nul et refuse les caracteres supplementaires. */
 static int convertirPrix(const char *texte, float *valeur)
 {
-    char *fin;
-    float resultat;
+    char *fin;      /* Position ou la conversion du texte s'est arretee. */
+    float resultat; /* Valeur temporaire avant validation et copie au demandeur. */
 
     /* Le prix doit etre un nombre complet et positif ou nul. */
     errno = 0;
@@ -55,9 +57,9 @@ static int convertirPrix(const char *texte, float *valeur)
     return 1;
 }
 
+/* Demarre ncurses et prepare les reglages clavier, curseur et couleurs. */
 void ihm_initialiser(void)
 {
-    /* Configurer ncurses : saisie directe, touches flechees et couleurs. */
     initscr();
     cbreak();
     noecho();
@@ -76,18 +78,19 @@ void ihm_initialiser(void)
     }
 }
 
+/* Ferme ncurses et restaure l'affichage normal du terminal. */
 void ihm_terminer(void)
 {
-    /* Restaurer le terminal avant de rendre la main au systeme. */
     endwin();
 }
 
+/* Affiche le catalogue ; ligne_selectionnee et premier_affiche sont des indices. */
 void ihm_afficher_tableau_stock(const Stock *stock,
                                 int ligne_selectionnee,
                                 int premier_affiche)
 {
-    size_t fin;
-    size_t lignes_visibles;
+    size_t fin;             /* Indice de fin, exclu, des sacs a dessiner. */
+    size_t lignes_visibles; /* Nombre de lignes disponibles pour le catalogue. */
 
     /* Redessiner tout l'ecran a chaque tour evite les restes d'affichage. */
     erase();
@@ -178,6 +181,7 @@ void ihm_afficher_tableau_stock(const Stock *stock,
     refresh();
 }
 
+/* Affiche un message modal jusqu'a ce que l'utilisateur appuie sur une touche. */
 void ihm_afficher_message(const char *titre, const char *message, int erreur)
 {
     const int hauteur = 7;
@@ -200,6 +204,7 @@ void ihm_afficher_message(const char *titre, const char *message, int erreur)
     delwin(fenetre);
 }
 
+/* Demande une confirmation ; seul O renvoie 1, N ou Echap renvoie 0. */
 int ihm_boite_confirmation(const char *question)
 {
     const int hauteur = 7;
@@ -207,7 +212,7 @@ int ihm_boite_confirmation(const char *question)
     WINDOW *fenetre = newwin(hauteur, largeur,
                              (LINES - hauteur) / 2,
                              (COLS - largeur) / 2);
-    int touche;
+    int touche; /* Derniere touche lue dans la boite. */
 
     if (fenetre == NULL) {
         return 0;
@@ -225,6 +230,7 @@ int ihm_boite_confirmation(const char *question)
     return touche == 'o' || touche == 'O';
 }
 
+/* Recueille une ligne de texte limitee a taille_max - 1 caracteres. */
 void ihm_saisie_texte(const char *invite, char *tampon, int taille_max)
 {
     if (tampon == NULL || taille_max <= 0) {
@@ -242,12 +248,13 @@ void ihm_saisie_texte(const char *invite, char *tampon, int taille_max)
     curs_set(0);
 }
 
+/* Recueille les champs d'un nouveau sac ; 1 signifie que tout est valide. */
 int ihm_formulaire_ajouter_sac(Sac *sac)
 {
     WINDOW *fenetre;
     char prix[32] = "";
     char quantite[32] = "";
-    Sac nouveau = {0};
+    Sac nouveau = {0}; /* Rempli champ par champ puis valide avant retour. */
 
     if (sac == NULL) {
         return 0;
@@ -289,12 +296,13 @@ int ihm_formulaire_ajouter_sac(Sac *sac)
     return 1;
 }
 
+/* Modifie les champs descriptifs ; une saisie vide conserve la valeur actuelle. */
 int ihm_formulaire_modifier_sac(Sac *sac)
 {
     WINDOW *fenetre;
-    Sac modifie;
-    char saisie[LEN_TEXTE] = "";
-    char prix[32] = "";
+    Sac modifie;                 /* Copie de travail, publiee seulement si valide. */
+    char saisie[LEN_TEXTE] = ""; /* Tampon reutilise pour nom, marque et couleur. */
+    char prix[32] = "";          /* Prix saisi en texte avant conversion numerique. */
 
     if (sac == NULL) {
         return 0;

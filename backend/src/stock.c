@@ -4,16 +4,19 @@
 #include "stock.h"
 
 /* Ce module relie le catalogue en memoire aux fichiers de persistance. */
+/* Remplit le stock depuis le fichier. Un fichier absent donne un stock vide. */
 int initialiserStock(Stock *stock)
 {
     return chargerStock(stock);
 }
 
+/* Ecrit la version courante du catalogue dans le fichier de stock. */
 int sauvegarderStock(const Stock *stock)
 {
     return sauvegarderCatalogue(stock);
 }
 
+/* Ajoute, sauvegarde puis journalise la creation du sac. */
 int ajouterSacAuStock(Stock *stock, const Sac *sac)
 {
     if (!ajouterSac(stock, sac)) {
@@ -37,9 +40,9 @@ int modifierSacDansStock(Stock *stock,
                          const char *reference,
                          const Sac *modifications)
 {
-    int index = trouverSac(stock, reference);
-    Sac ancienne_version;
-    int ecart_quantite;
+    int index = trouverSac(stock, reference); /* Position de l'element a modifier. */
+    Sac ancienne_version; /* Copie utile si l'ecriture du catalogue echoue. */
+    int ecart_quantite;   /* Variation utilisee pour tracer l'ajustement. */
 
     if (index < 0 || modifications == NULL) {
         return STOCK_ECHEC;
@@ -64,10 +67,11 @@ int modifierSacDansStock(Stock *stock,
     return STOCK_OK;
 }
 
+/* Supprime du catalogue, puis sauvegarde et journalise la suppression. */
 int supprimerSacDuStock(Stock *stock, const char *reference)
 {
-    int index = trouverSac(stock, reference);
-    Sac supprime;
+    int index = trouverSac(stock, reference); /* Position avant le decalage. */
+    Sac supprime; /* Copie gardee pour annuler la suppression en cas d'erreur. */
 
     if (index < 0) {
         return STOCK_ECHEC;
@@ -98,10 +102,10 @@ static int modifierQuantite(Stock *stock,
                             int quantite,
                             int entree)
 {
-    int index;
-    int ancienne_quantite;
-    int nouvelle_quantite;
-    const char *type;
+    int index;                    /* Position du sac dans le tableau. */
+    int ancienne_quantite;        /* Valeur a restaurer si la sauvegarde echoue. */
+    int nouvelle_quantite;        /* Valeur apres entree ou sortie. */
+    const char *type;             /* Libelle ajoute a l'historique. */
 
     if (stock == NULL || quantite <= 0) {
         return STOCK_ECHEC;
@@ -141,31 +145,35 @@ static int modifierQuantite(Stock *stock,
     return STOCK_OK;
 }
 
+/* Ajoute une quantite positive au sac identifie par sa reference. */
 int entreeStock(Stock *stock, const char *reference, int quantite)
 {
     /* entree=1 indique que les unites arrivent dans le stock. */
     return modifierQuantite(stock, reference, quantite, 1);
 }
 
+/* Retire une quantite sans permettre au stock de devenir negatif. */
 int sortieStock(Stock *stock, const char *reference, int quantite)
 {
     /* entree=0 indique que les unites sont retirees du stock. */
     return modifierQuantite(stock, reference, quantite, 0);
 }
 
+/* Renvoie vrai si la quantite est au seuil d'alerte ou en dessous. */
 int stockFaible(const Stock *stock, const char *reference)
 {
-    /* Une reference inconnue n'est pas signalee comme stock faible. */
     int index = trouverSac(stock, reference);
     return index >= 0 && stock->sacs[index].quantite <= SEUIL_STOCK_FAIBLE;
 }
 
+/* Renvoie la quantite du sac, ou -1 si sa reference n'existe pas. */
 int obtenirQuantiteSac(const Stock *stock, const char *reference)
 {
     int index = trouverSac(stock, reference);
     return index >= 0 ? stock->sacs[index].quantite : -1;
 }
 
+/* Additionne les quantites de tous les sacs ; -1 indique un stock invalide. */
 long long obtenirQuantiteStock(const Stock *stock)
 {
     long long total = 0;

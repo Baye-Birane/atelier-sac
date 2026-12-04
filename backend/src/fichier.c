@@ -15,11 +15,11 @@
 static int lireSac(const char *ligne, Sac *sac)
 {
     char copie[TAILLE_LIGNE];
-    char *champs[6];
-    char *debut;
-    char *fin;
-    float prix;
-    long quantite;
+    char *champs[6]; /* Adresses des six colonnes apres decoupage de la ligne. */
+    char *debut;      /* Debut de la colonne en cours de lecture. */
+    char *fin;        /* Separateur ou fin de chaine trouve par les fonctions C. */
+    float prix;       /* Valeur temporaire avant conversion en Sac. */
+    long quantite;    /* long permet de verifier le depassement avant le cast. */
 
     if (strlen(ligne) >= sizeof(copie)) {
         return 0;
@@ -69,13 +69,14 @@ static int lireSac(const char *ligne, Sac *sac)
     return sacEstValide(sac);
 }
 
+/* Lit toutes les lignes et ne remplace le stock fourni qu'apres succes complet. */
 int chargerStock(Stock *stock)
 {
     FILE *fichier;
-    Stock charge = {0};
+    Stock charge = {0}; /* Stock temporaire pour eviter un chargement partiel. */
     char ligne[TAILLE_LIGNE];
-    int erreur_lecture;
-    int erreur_fermeture;
+    int erreur_lecture;   /* ferror signale un probleme pendant la lecture. */
+    int erreur_fermeture; /* fclose peut aussi signaler une erreur d'entree-sortie. */
 
     if (stock == NULL) {
         return 0;
@@ -114,6 +115,7 @@ int chargerStock(Stock *stock)
     return 1;
 }
 
+/* Reecrit le fichier complet a partir des sacs actuellement en memoire. */
 int sauvegarderCatalogue(const Stock *stock)
 {
     FILE *fichier;
@@ -140,6 +142,7 @@ int sauvegarderCatalogue(const Stock *stock)
     return fclose(fichier) == 0;
 }
 
+/* Ajoute une ligne datee a l'historique, sans effacer les anciennes lignes. */
 int enregistrerTransaction(const char *type,
                            const char *reference,
                            int quantite,
@@ -148,8 +151,8 @@ int enregistrerTransaction(const char *type,
 {
     FILE *fichier;
     time_t maintenant;
-    struct tm *date_locale;
-    char date_texte[20];
+    struct tm *date_locale; /* Date locale decoupee pour strftime. */
+    char date_texte[20];    /* Date formatee YYYY-MM-DD HH:MM:SS. */
 
     if (type == NULL || reference == NULL || quantite <= 0 ||
         avant < 0 || apres < 0) {

@@ -7,12 +7,12 @@
 #include "statistiques.h"
 #include "stock.h"
 
-/* Convertit une saisie utilisateur en quantite strictement positive. */
+/* Lit une quantite strictement positive ; renvoie 0 si le texte n'est pas valide. */
 static int lireQuantite(const char *invite, int *quantite)
 {
-    char saisie[32] = "";
-    char *fin;
-    long valeur;
+    char saisie[32] = ""; /* Tampon texte avant conversion numerique. */
+    char *fin;             /* Permet de verifier qu'aucun caractere ne reste. */
+    long valeur;           /* Type large pour verifier INT_MAX sans debordement. */
 
     ihm_saisie_texte(invite, saisie, (int)sizeof(saisie));
     /* strtol permet de detecter une saisie non numerique et un depassement. */
@@ -26,9 +26,9 @@ static int lireQuantite(const char *invite, int *quantite)
     return 1;
 }
 
+/* Demande les indicateurs au module statistiques puis les presente a l'ecran. */
 static void afficherStatistiques(const Stock *stock)
 {
-    /* Le calcul est delegue au module statistiques ; l'IHM affiche le resultat. */
     StatistiquesStock stats = calculerStatistiquesStock(stock);
     char message[96];
 
@@ -42,11 +42,12 @@ static void afficherStatistiques(const Stock *stock)
     ihm_afficher_message("Valeur du stock", message, 0);
 }
 
+/* Demande une reference et une quantite, puis enregistre une entree ou sortie. */
 static void gererMouvementStock(Stock *stock, int entree)
 {
     char reference[LEN_REF] = "";
     int quantite;
-    int resultat;
+    int resultat; /* Code de retour du module stock, traduit en message IHM. */
 
     ihm_saisie_texte("Reference du sac", reference, LEN_REF);
     /* Demander la reference avant le nombre d'unites a ajouter ou retirer. */
@@ -78,9 +79,9 @@ static void gererMouvementStock(Stock *stock, int entree)
 
 int main(void)
 {
-    Stock stock = {0};
-    int selection = 0;
-    int premier_affiche = 0;
+    Stock stock = {0};       /* Catalogue en memoire pendant l'execution. */
+    int selection = 0;       /* Indice du sac actuellement choisi. */
+    int premier_affiche = 0; /* Premier indice visible quand la liste defile. */
 
     /* Charger les donnees avant d'ouvrir l'interface graphique en terminal. */
     if (!initialiserStock(&stock)) {
@@ -91,8 +92,8 @@ int main(void)
     ihm_initialiser();
     /* Boucle principale : afficher l'ecran, lire une touche, traiter l'action. */
     for (;;) {
-        int lignes_visibles = LINES > 9 ? LINES - 9 : 1;
-        int touche;
+        int lignes_visibles = LINES > 9 ? LINES - 9 : 1; /* Place du catalogue. */
+        int touche; /* Code de la touche clavier lu par ncurses. */
 
         if (stock.nombre == 0) {
             selection = 0;

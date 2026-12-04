@@ -1,9 +1,9 @@
 #include "statistiques.h"
 
-/* Les statistiques sont calculees a la demande et ne sont pas sauvegardees. */
+/* Calcule le bilan a partir du stock. Un pointeur invalide donne des zeros. */
 StatistiquesStock calculerStatistiquesStock(const Stock *stock)
 {
-    StatistiquesStock resultats = {0};
+    StatistiquesStock resultats = {0}; /* Valeurs initiales du bilan retourne. */
 
     if (stock == NULL || stock->nombre > MAX_SACS) {
         return resultats;

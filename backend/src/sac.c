@@ -11,7 +11,8 @@ static int texteValide(const char *texte, size_t capacite, int obligatoire)
     if (texte == NULL) {
         return 0;
     }
-    /* memchr verifie qu'un texte termine dans la taille du tableau. */
+/* Verifie qu'un champ tient dans son tableau et respecte le format du fichier.
+   obligatoire vaut 1 pour un champ qui ne peut pas etre vide. */
     fin = (const char *)memchr(texte, '\0', capacite);
     if (fin == NULL || (obligatoire && fin == texte)) {
         return 0;
@@ -25,6 +26,7 @@ static int texteValide(const char *texte, size_t capacite, int obligatoire)
     return 1;
 }
 
+/* Controle toutes les donnees d'un sac avant son ajout ou sa sauvegarde. */
 int sacEstValide(const Sac *sac)
 {
     /* Reference et nom obligatoires ; marque et couleur peuvent etre vides. */
@@ -37,6 +39,7 @@ int sacEstValide(const Sac *sac)
            sac->quantite >= 0;
 }
 
+/* Cherche une reference ; renvoie sa position dans le tableau ou -1. */
 int trouverSac(const Stock *stock, const char *reference)
 {
     if (stock == NULL || reference == NULL || stock->nombre > MAX_SACS) {
@@ -51,6 +54,7 @@ int trouverSac(const Stock *stock, const char *reference)
     return -1;
 }
 
+/* Ajoute une copie du sac a la prochaine case libre. Renvoie 1 ou 0. */
 int ajouterSac(Stock *stock, const Sac *sac)
 {
     /* Refuser les donnees invalides, les doublons et un tableau plein. */
@@ -62,6 +66,7 @@ int ajouterSac(Stock *stock, const Sac *sac)
     return 1;
 }
 
+/* Remplace les donnees d'une reference existante sans changer sa reference. */
 int modifierSac(Stock *stock, const char *reference, const Sac *modifications)
 {
     int index = trouverSac(stock, reference);
@@ -75,6 +80,7 @@ int modifierSac(Stock *stock, const char *reference, const Sac *modifications)
     return 1;
 }
 
+/* Supprime un sac et decale les suivants ; renvoie 0 si absent. */
 int supprimerSac(Stock *stock, const char *reference)
 {
     int index = trouverSac(stock, reference);
