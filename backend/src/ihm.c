@@ -7,6 +7,7 @@
 
 static int couleurs_actives;
 
+/* Lit une chaine dans une fenetre sans depasser la capacite du tampon. */
 static int lireChamp(WINDOW *fenetre, int y, int x, char *tampon, int capacite)
 {
     if (fenetre == NULL || tampon == NULL || capacite <= 0) {
@@ -21,6 +22,7 @@ static int convertirEntier(const char *texte, int *valeur)
     char *fin;
     long resultat;
 
+    /* strtol permet de verifier le texte et de detecter les grands nombres. */
     errno = 0;
     resultat = strtol(texte, &fin, 10);
     while (*fin == ' ' || *fin == '\t') {
@@ -39,6 +41,7 @@ static int convertirPrix(const char *texte, float *valeur)
     char *fin;
     float resultat;
 
+    /* Le prix doit etre un nombre complet et positif ou nul. */
     errno = 0;
     resultat = strtof(texte, &fin);
     while (*fin == ' ' || *fin == '\t') {
@@ -54,6 +57,7 @@ static int convertirPrix(const char *texte, float *valeur)
 
 void ihm_initialiser(void)
 {
+    /* Configurer ncurses : saisie directe, touches flechees et couleurs. */
     initscr();
     cbreak();
     noecho();
@@ -74,6 +78,7 @@ void ihm_initialiser(void)
 
 void ihm_terminer(void)
 {
+    /* Restaurer le terminal avant de rendre la main au systeme. */
     endwin();
 }
 
@@ -84,6 +89,7 @@ void ihm_afficher_tableau_stock(const Stock *stock,
     size_t fin;
     size_t lignes_visibles;
 
+    /* Redessiner tout l'ecran a chaque tour evite les restes d'affichage. */
     erase();
     if (couleurs_actives) {
         attron(COLOR_PAIR(1));
@@ -115,6 +121,7 @@ void ihm_afficher_tableau_stock(const Stock *stock,
     } else if (stock->nombre > MAX_SACS) {
         mvprintw(6, 4, "Erreur : catalogue invalide.");
     } else {
+        /* Laisser les dernieres lignes libres pour les raccourcis clavier. */
         lignes_visibles = LINES > 9 ? (size_t)(LINES - 9) : 1;
         if (premier_affiche < 0) {
             premier_affiche = 0;
@@ -181,6 +188,7 @@ void ihm_afficher_message(const char *titre, const char *message, int erreur)
     if (fenetre == NULL) {
         return;
     }
+    /* La fenetre temporaire est detruite apres la confirmation clavier. */
     box(fenetre, 0, 0);
     wattron(fenetre, A_BOLD | (erreur ? COLOR_PAIR(2) : COLOR_PAIR(4)));
     mvwprintw(fenetre, 1, 2, "%s", titre != NULL ? titre : "Information");
@@ -208,6 +216,7 @@ int ihm_boite_confirmation(const char *question)
     mvwprintw(fenetre, 2, 2, "%s", question != NULL ? question : "Confirmer ?");
     mvwprintw(fenetre, 4, 2, "[O] Oui    [N] Non");
     wrefresh(fenetre);
+    /* Ignorer toute touche autre que oui, non ou Echap. */
     do {
         touche = wgetch(fenetre);
     } while (touche != 'o' && touche != 'O' && touche != 'n' &&
@@ -223,6 +232,7 @@ void ihm_saisie_texte(const char *invite, char *tampon, int taille_max)
     }
     tampon[0] = '\0';
     mvprintw(LINES - 1, 2, "%s : ", invite != NULL ? invite : "Recherche");
+    /* Activer l'affichage du texte seulement pendant la saisie. */
     echo();
     curs_set(1);
     if (wgetnstr(stdscr, tampon, taille_max - 1) == ERR) {
@@ -257,6 +267,7 @@ int ihm_formulaire_ajouter_sac(Sac *sac)
     echo();
     curs_set(1);
     wrefresh(fenetre);
+    /* Remplir un Sac temporaire : le resultat ne sort que si tout est valide. */
     if (!lireChamp(fenetre, 3, 16, nouveau.reference, LEN_REF) ||
         !lireChamp(fenetre, 5, 16, nouveau.nom, LEN_TEXTE) ||
         !lireChamp(fenetre, 7, 16, nouveau.marque, LEN_TEXTE) ||
@@ -288,6 +299,7 @@ int ihm_formulaire_modifier_sac(Sac *sac)
     if (sac == NULL) {
         return 0;
     }
+    /* Partir d'une copie : une entree vide conserve la valeur existante. */
     modifie = *sac;
     fenetre = newwin(15, 70, (LINES - 15) / 2, (COLS - 70) / 2);
     if (fenetre == NULL) {

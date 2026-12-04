@@ -11,6 +11,7 @@
 #define FICHIER_HISTORIQUE "data/transactions.txt"
 #define TAILLE_LIGNE 256
 
+/* Convertit une ligne du fichier en Sac. Renvoie 0 si le format est invalide. */
 static int lireSac(const char *ligne, Sac *sac)
 {
     char copie[TAILLE_LIGNE];
@@ -26,6 +27,7 @@ static int lireSac(const char *ligne, Sac *sac)
     /* Le format stocke un sac par ligne, avec six champs separes par ';'. */
     strcpy(copie, ligne);
     debut = copie;
+    /* Separer les cinq premiers champs ; le sixieme contient la quantite. */
     for (size_t i = 0; i < 5; ++i) {
         champs[i] = debut;
         fin = strchr(debut, ';');
@@ -46,6 +48,7 @@ static int lireSac(const char *ligne, Sac *sac)
     }
 
     errno = 0;
+    /* Les conversions verifient que toute la chaine est un nombre valide. */
     prix = strtof(champs[4], &fin);
     if (fin == champs[4] || *fin != '\0' || errno == ERANGE) {
         return 0;
@@ -77,6 +80,7 @@ int chargerStock(Stock *stock)
     if (stock == NULL) {
         return 0;
     }
+    /* Le chemin est relatif au dossier depuis lequel on lance l'application. */
     fichier = fopen(FICHIER_STOCK, "r");
     if (fichier == NULL) {
         if (errno == ENOENT) {
@@ -117,6 +121,7 @@ int sauvegarderCatalogue(const Stock *stock)
     if (stock == NULL || stock->nombre > MAX_SACS) {
         return 0;
     }
+    /* Le mode w reecrit le catalogue complet selon son etat actuel. */
     fichier = fopen(FICHIER_STOCK, "w");
     if (fichier == NULL) {
         return 0;
@@ -150,6 +155,7 @@ int enregistrerTransaction(const char *type,
         avant < 0 || apres < 0) {
         return 0;
     }
+    /* Chaque operation est ajoutee a la fin avec la date locale. */
     maintenant = time(NULL);
     date_locale = localtime(&maintenant);
     if (date_locale == NULL ||

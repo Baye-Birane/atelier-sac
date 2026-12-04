@@ -7,6 +7,7 @@
 #include "statistiques.h"
 #include "stock.h"
 
+/* Convertit une saisie utilisateur en quantite strictement positive. */
 static int lireQuantite(const char *invite, int *quantite)
 {
     char saisie[32] = "";
@@ -27,6 +28,7 @@ static int lireQuantite(const char *invite, int *quantite)
 
 static void afficherStatistiques(const Stock *stock)
 {
+    /* Le calcul est delegue au module statistiques ; l'IHM affiche le resultat. */
     StatistiquesStock stats = calculerStatistiquesStock(stock);
     char message[96];
 
@@ -47,6 +49,7 @@ static void gererMouvementStock(Stock *stock, int entree)
     int resultat;
 
     ihm_saisie_texte("Reference du sac", reference, LEN_REF);
+    /* Demander la reference avant le nombre d'unites a ajouter ou retirer. */
     if (trouverSac(stock, reference) < 0) {
         ihm_afficher_message("Erreur", "Reference de sac introuvable.", 1);
         return;
@@ -79,6 +82,7 @@ int main(void)
     int selection = 0;
     int premier_affiche = 0;
 
+    /* Charger les donnees avant d'ouvrir l'interface graphique en terminal. */
     if (!initialiserStock(&stock)) {
         fprintf(stderr, "Impossible de charger data/stock.txt.\n");
         return 1;
@@ -106,6 +110,7 @@ int main(void)
 
         ihm_afficher_tableau_stock(&stock, selection, premier_affiche);
         touche = getch();
+        /* Chaque touche delegue le travail metier au module correspondant. */
         switch (touche) {
         case 'q':
         case 'Q':
@@ -122,6 +127,7 @@ int main(void)
         case 'a':
         case 'A': {
             Sac nouveau;
+            /* Le formulaire collecte les champs ; le stock valide et persiste. */
             if (ihm_formulaire_ajouter_sac(&nouveau)) {
                 int resultat = ajouterSacAuStock(&stock, &nouveau);
                 if (resultat == STOCK_OK) {
@@ -143,6 +149,7 @@ int main(void)
         case 'm':
         case 'M':
             if (stock.nombre > 0) {
+                /* Copier l'element evite d'ecraser le catalogue avant validation. */
                 Sac modifie = stock.sacs[selection];
                 if (ihm_formulaire_modifier_sac(&modifie)) {
                     int resultat = modifierSacDansStock(
@@ -166,6 +173,7 @@ int main(void)
             break;
         case 's':
         case 'S':
+            /* Demander confirmation avant une suppression definitive. */
             if (stock.nombre == 0) {
                 ihm_afficher_message("Catalogue vide",
                                      "Appuyez d'abord sur A pour ajouter un sac.", 1);
@@ -187,6 +195,7 @@ int main(void)
             char reference[LEN_REF] = "";
             int trouve;
             ihm_saisie_texte("Reference a rechercher", reference, LEN_REF);
+            /* La recherche renvoie un indice utilise pour deplacer la selection. */
             trouve = trouverSac(&stock, reference);
             if (trouve >= 0) {
                 selection = trouve;

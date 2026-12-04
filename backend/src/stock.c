@@ -3,6 +3,7 @@
 #include "fichier.h"
 #include "stock.h"
 
+/* Ce module relie le catalogue en memoire aux fichiers de persistance. */
 int initialiserStock(Stock *stock)
 {
     return chargerStock(stock);
@@ -23,6 +24,7 @@ int ajouterSacAuStock(Stock *stock, const Sac *sac)
         --stock->nombre;
         return STOCK_ECHEC;
     }
+    /* Historiser la quantite initiale uniquement si elle est non nulle. */
     if (sac->quantite > 0 &&
         !enregistrerTransaction("CREATION", sac->reference,
                                 sac->quantite, 0, sac->quantite)) {
@@ -46,6 +48,7 @@ int modifierSacDansStock(Stock *stock,
     if (!modifierSac(stock, reference, modifications)) {
         return STOCK_ECHEC;
     }
+    /* Garder une copie pour restaurer l'ancien sac en cas d'echec disque. */
     if (!sauvegarderStock(stock)) {
         stock->sacs[index] = ancienne_version;
         return STOCK_ECHEC;
@@ -73,6 +76,7 @@ int supprimerSacDuStock(Stock *stock, const char *reference)
     if (!supprimerSac(stock, reference)) {
         return STOCK_ECHEC;
     }
+    /* La suppression est reversible en memoire si le fichier ne s'ecrit pas. */
     if (!sauvegarderStock(stock)) {
         for (size_t i = stock->nombre; i > (size_t)index; --i) {
             stock->sacs[i] = stock->sacs[i - 1];
@@ -107,6 +111,8 @@ static int modifierQuantite(Stock *stock,
         return STOCK_ECHEC;
     }
 
+    /* Verifier les bornes avant le calcul pour eviter une quantite negative
+       ou un depassement de la capacite d'un int. */
     ancienne_quantite = stock->sacs[index].quantite;
     if (entree) {
         if (quantite > INT_MAX - ancienne_quantite) {
@@ -137,16 +143,19 @@ static int modifierQuantite(Stock *stock,
 
 int entreeStock(Stock *stock, const char *reference, int quantite)
 {
+    /* entree=1 indique que les unites arrivent dans le stock. */
     return modifierQuantite(stock, reference, quantite, 1);
 }
 
 int sortieStock(Stock *stock, const char *reference, int quantite)
 {
+    /* entree=0 indique que les unites sont retirees du stock. */
     return modifierQuantite(stock, reference, quantite, 0);
 }
 
 int stockFaible(const Stock *stock, const char *reference)
 {
+    /* Une reference inconnue n'est pas signalee comme stock faible. */
     int index = trouverSac(stock, reference);
     return index >= 0 && stock->sacs[index].quantite <= SEUIL_STOCK_FAIBLE;
 }
@@ -164,6 +173,7 @@ long long obtenirQuantiteStock(const Stock *stock)
     if (stock == NULL || stock->nombre > MAX_SACS) {
         return -1;
     }
+    /* Le total global est calcule a partir des quantites par reference. */
     for (size_t i = 0; i < stock->nombre; ++i) {
         total += stock->sacs[i].quantite;
     }

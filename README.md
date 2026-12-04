@@ -74,5 +74,3 @@ make clean
 | Gaëlle | Catalogue des sacs (`sac.h`, `sac.c`) |
 | Saliou | Gestion du stock et persistance (`stock.h`, `stock.c`, `fichier.h`, `fichier.c`) |
 | Birane | Intégration générale et statistiques (`main.c`, `statistiques.h`, `statistiques.c`) |
-
-`tests/test.c` est un fichier de travail séparé du programme principal ; il n'est pas encore intégré à une suite de tests automatisée.
